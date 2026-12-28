@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+
+# Sensitive configuration
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE settings
+.vscode/
+.idea/
+
+# Local databases
+*.db
+*.sqlite3
+chroma_db/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
