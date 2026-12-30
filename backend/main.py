@@ -1,36 +1,60 @@
-from rag_pipeline import generate_rag_response
+from agent import run_agent
 
 
 def main():
+
+    print("=" * 50)
     print("Welcome to EduPilot AI")
-    print("Type 'exit' to close the application")
+    print("Your AI-Powered Educational Assistant")
+    print("Type 'exit' to close the application.")
+    print("=" * 50)
 
     while True:
 
-        prompt = input("\nYou: ").strip()
-
-        if prompt.lower() == "exit":
-            print("Goodbye!")
-            break
-
-        if not prompt:
-            print("Please enter a valid question.")
-            continue
-
         try:
-            
-            
-            answer = answer = generate_rag_response(prompt)
 
+            user_input = input("\nYou: ").strip()
+
+            # Exit application
+            if user_input.lower() in ["exit", "quit"]:
+
+                print("\nEduPilot AI: Goodbye!")
+                break
+
+            # Prevent empty questions
+            if not user_input:
+
+                print(
+                    "\nEduPilot AI: Please enter a question."
+                )
+                continue
+
+            # Execute AI agent
+            answer = run_agent(user_input)
+
+            # Display response
             if not answer:
-                print("No response received.")
+
+                print(
+                    "\nEduPilot AI: No response received."
+                )
                 continue
 
             print(f"\nEduPilot AI: {answer}")
 
+        except (KeyboardInterrupt, EOFError):
+
+            print("\nEduPilot AI: Goodbye!")
+            break
+
         except Exception as error:
-            print("\nSomething went wrong. Please try again later.")
-            print(f"Error type: {type(error).__name__}")
+
+            print(
+                "\nEduPilot AI: Something went wrong. "
+                "Please try again."
+            )
+
+            print("Error type:", type(error).__name__)
 
 
 if __name__ == "__main__":
