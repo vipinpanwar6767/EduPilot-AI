@@ -1,5 +1,5 @@
 import chromadb
-from embedding_service import generate_embeddings
+from .embedding_service import generate_embeddings
 
 
 client = chromadb.PersistentClient(
@@ -25,40 +25,58 @@ def retrieve_documents(query, top_k=3):
 
     return results
 
+def retrieve_page_chunks(source, page):
+
+    results = collection.get(
+        where={
+            "$and": [
+                {"source": source},
+                {"page": page}
+            ]
+        },
+        include=["documents", "metadatas"]
+    )
+
+    page_chunks = []
+
+    for document, metadata in zip(
+        results["documents"],
+        results["metadatas"]
+    ):
+
+        page_chunks.append({
+            "text": document,
+            "metadata": metadata
+        })
+
+    page_chunks.sort(
+        key=lambda item: item["metadata"]["chunk_id"]
+    )
+
+    return page_chunks
+
 if __name__ == "__main__":
 
-    print("EduPilot Vector Search Ready!")
+    query = "Which course should I join if I want to learn SQL?"
 
-    while True:
+    results = retrieve_documents(query)
 
-        query = input("\nEnter your question: ").strip()
+    best_match = results["metadatas"][0][0]
 
-        if query.lower() == "exit":
-            break
+    source = best_match["source"]
 
-        if not query:
-            continue
+    page = best_match["page"]
 
-        results = retrieve_documents(query)
+    print("Best Matching Page:", page)
 
-        documents = results["documents"][0]
+    page_chunks = retrieve_page_chunks(source, page)
 
-        metadatas = results["metadatas"][0]
+    print("Total Retrieved Chunks:", len(page_chunks))
 
-        distances = results["distances"][0]
+    for chunk in page_chunks:
 
-        for index, document in enumerate(documents):
+        print("\n--------------------------")
 
-            similarity = 1 - distances[index]
+        print("Metadata:", chunk["metadata"])
 
-            print("\n--------------------------")
-
-            print("Rank:", index + 1)
-
-            print("Distance:", round(distances[index], 4))
-
-            print("Similarity:", round(similarity, 4))
-
-            print("Metadata:", metadatas[index])
-
-            print("Text:", document)
+        print("Text:", chunk["text"])

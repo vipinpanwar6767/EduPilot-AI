@@ -13,11 +13,11 @@ if not api_key:
 client = genai.Client(api_key=api_key)
 
 
-def generate_response(prompt):
+def generate_response(prompt, system_prompt=SYSTEM_PROMPT):
 
     response = client.interactions.create(
         model="gemini-3.5-flash-lite",
-        system_instruction=SYSTEM_PROMPT,
+        system_instruction=system_prompt,
         input=prompt,
         generation_config={
             "max_output_tokens": 500

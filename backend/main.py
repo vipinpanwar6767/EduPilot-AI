@@ -1,4 +1,4 @@
-from services.llm_service import generate_response
+from rag_pipeline import generate_rag_response
 
 
 def main():
@@ -20,7 +20,7 @@ def main():
         try:
             
             
-            answer = generate_response(prompt)
+            answer = answer = generate_rag_response(prompt)
 
             if not answer:
                 print("No response received.")
